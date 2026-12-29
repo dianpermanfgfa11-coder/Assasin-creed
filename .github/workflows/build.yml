@@ -1,48 +1,35 @@
-name: Build Android APK
+name: Build AndromaxKeyVolume APK
 
 on:
   push:
-    branches: [ main, master ]
-  pull_request:
     branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
       - name: Accept Android SDK Licenses & Install API 35
         run: |
           SDK_MANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | head -n 1)
           yes | "$SDK_MANAGER" --licenses > /dev/null || true
           "$SDK_MANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Extract ZIP & Build Debug APK
+      - name: Extract ZIP & Build APK
         run: |
           mkdir -p project
-          unzip -o SuperBoosterShizuku.zip -d project
+          unzip -o AndromaxKeyVolume.zip -d project
           cd project
-          gradle assembleDebug --stacktrace --no-daemon
-
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
+          gradle assembleRelease --stacktrace --no-daemon
+      - uses: actions/upload-artifact@v4
         with:
-          name: SuperBooster-Shizuku-debug-apk
-          path: project/app/build/outputs/apk/debug/*.apk
+          name: AndromaxKeyVolume-KitKat-apk
+          path: project/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
-          retention-days: 30
