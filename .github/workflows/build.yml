@@ -32,22 +32,17 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build Debug APK
+      - name: Extract ZIP & Build Debug APK
         run: |
-          PROJECT_DIR=$(dirname "$(find . -maxdepth 3 \( -name "settings.gradle.kts" -o -name "settings.gradle" \) | head -n 1)")
-          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." -a ! -f "settings.gradle.kts" -a ! -f "settings.gradle" ]; then
-            echo "File settings.gradle.kts tidak ditemukan! Pastikan isi ZIP sudah diunggah ke repository."
-            find . -maxdepth 3
-            exit 1
-          fi
-          echo "Building from: $PROJECT_DIR"
-          cd "$PROJECT_DIR"
+          mkdir -p project
+          unzip -o SuperBoosterShizuku.zip -d project
+          cd project
           gradle assembleDebug --stacktrace --no-daemon
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: SuperBooster-Shizuku-debug-apk
-          path: "**/app/build/outputs/apk/debug/*.apk"
+          path: project/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
